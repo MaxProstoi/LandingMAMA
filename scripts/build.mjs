@@ -1,0 +1,199 @@
+// Збірка лендингу без залежностей (Node 18+): src/ + site.config.json -> site/
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+const write = (path, text) => writeFileSync(join(ROOT, path), text);
+
+function fail(message) {
+  console.error(`Помилка збірки: ${message}`);
+  process.exit(1);
+}
+
+function loadConfig() {
+  let config;
+  try {
+    config = JSON.parse(read('site.config.json'));
+  } catch (error) {
+    fail(`site.config.json не читається: ${error.message}`);
+  }
+  const get = (path) => path.split('.').reduce((node, key) => node?.[key], config);
+  const text = ['author', 'currency.code', 'currency.label', 'deadline.local', 'deadline.timeZone', 'FALLBACK_URL'];
+  const amounts = ['prices.old', 'prices.new', 'prices.products.marathon', 'prices.products.practicum', 'prices.products.pdf'];
+  for (const path of text) {
+    if (typeof get(path) !== 'string' || !get(path).trim()) fail(`у конфігу немає поля "${path}"`);
+  }
+  for (const path of amounts) {
+    if (!(Number.isFinite(get(path)) && get(path) > 0)) fail(`у конфігу поле "${path}" відсутнє або не є додатним числом`);
+  }
+  if (typeof config.PAY_URL !== 'string') fail('у конфігу немає поля "PAY_URL" (може бути порожнім рядком)');
+  for (const url of [config.FALLBACK_URL, config.PAY_URL].filter(Boolean)) {
+    if (!url.startsWith('https://')) fail(`посилання має починатися з https://: ${url}`);
+  }
+  const cents = (value) => Math.round(value * 100);
+  const sum = Object.values(config.prices.products).reduce((total, value) => total + cents(value), 0);
+  if (sum !== cents(config.prices.old)) {
+    fail(`сума цін продуктів (${sum / 100}) не дорівнює старій ціні (${config.prices.old})`);
+  }
+  if (config.prices.new >= config.prices.old) fail('нова ціна має бути меншою за стару');
+  return config;
+}
+
+// "2027-01-15T23:59:59" у вказаному поясі -> той самий час зі зсувом (+02:00)
+function withOffset({ local, timeZone }) {
+  const asUtc = Date.parse(`${local}Z`);
+  if (Number.isNaN(asUtc)) fail(`неправильна дата дедлайну: ${local}`);
+  let format;
+  try {
+    format = new Intl.DateTimeFormat('en-US', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+  } catch {
+    fail(`невідомий часовий пояс: ${timeZone}`);
+  }
+  const offsetAt = (time) => {
+    const p = Object.fromEntries(format.formatToParts(time).map((part) => [part.type, part.value]));
+    return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - time;
+  };
+  const offset = offsetAt(asUtc - offsetAt(asUtc));
+  const minutes = Math.abs(offset / 60000);
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${local}${offset < 0 ? '-' : '+'}${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
+function siteUrl() {
+  const raw = process.env.SITE_URL || process.env.URL || 'http://localhost:8080';
+  if (!/^https?:\/\/[^\s"<>]+$/.test(raw)) fail(`неправильна адреса сайту: ${raw}`);
+  return raw.replace(/\/+$/, '');
+}
+
+const escapeHtml = (value) => String(value)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+// Токени {{NAME}}; значення вже екрановані. Невідомий токен зупиняє збірку.
+function render(template, tokens) {
+  return template.replace(/\{\{([A-Z_]+)\}\}/g, (match, name) => {
+    if (!(name in tokens)) fail(`невідомий токен ${match}`);
+    return tokens[name];
+  });
+}
+
+function umamiTag() {
+  const id = process.env.UMAMI_WEBSITE_ID;
+  if (!id) return '';
+  if (!/^[0-9a-f-]{36}$/i.test(id)) fail('UMAMI_WEBSITE_ID має бути у форматі UUID');
+  return `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${id}"></script>`;
+}
+
+const config = loadConfig();
+const url = siteUrl();
+const deadline = withOffset(config.deadline);
+const isExpired = Date.now() > Date.parse(deadline);
+const { author, currency, prices } = config;
+
+const amount = (value) => String(value).replace('.', ',');
+const money = (value) => `${amount(value)} ${currency.label}`;
+const deadlineDate = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric', month: 'long', timeZone: config.deadline.timeZone,
+}).format(Date.parse(deadline));
+const { marathon, practicum, pdf } = prices.products;
+
+const name = 'Новорічний набір «Рік, який я створюю сама»';
+const contents = 'Марафон «4 кроки до своєї мети», два практикуми та медитація в подарунок. Усе вже в записі, доступ назавжди.';
+const description = isExpired
+  ? `${contents} Пропозиція завершилась ${deadlineDate}.`
+  : `${contents} ${money(prices.new)} за все до ${deadlineDate}.`;
+if (name.length > 60) console.warn(`Увага: title довший за 60 символів (${name.length})`);
+if (description.length > 155) console.warn(`Увага: description довший за 155 символів (${description.length})`);
+
+const home = `${url}/`;
+const authorId = `${home}#author`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Person', '@id': authorId, name: author, url: home, sameAs: [config.FALLBACK_URL] },
+    { '@type': 'WebSite', '@id': `${home}#website`, name: author, url: home, inLanguage: 'uk', publisher: { '@id': authorId } },
+    {
+      '@type': 'Product',
+      '@id': `${home}#product`,
+      name,
+      description: 'Марафон «4 кроки до своєї мети», практикум «Зціли свою родову енергію», PDF-практикум «Сила присвяти» та медитація «Зустріч із душею» в подарунок.',
+      image: `${url}/assets/img/og-image.jpg`,
+      brand: { '@type': 'Brand', name: author },
+      offers: {
+        '@type': 'Offer',
+        url: home,
+        price: prices.new,
+        priceCurrency: currency.code,
+        priceValidUntil: config.deadline.local.slice(0, 10),
+        availability: `https://schema.org/${isExpired ? 'Discontinued' : 'InStock'}`,
+        seller: { '@id': authorId },
+      },
+    },
+  ],
+};
+
+const tokens = {
+  SITE_URL: escapeHtml(url),
+  HTML_CLASS: isExpired ? ' class="is-expired"' : '',
+  TITLE: escapeHtml(name),
+  DESCRIPTION: escapeHtml(description),
+  AUTHOR: escapeHtml(author),
+  YEAR: String(new Date().getFullYear()),
+  PRICE_OLD: escapeHtml(money(prices.old)),
+  PRICE_NEW: escapeHtml(money(prices.new)),
+  PRICE_MARATHON: escapeHtml(money(marathon)),
+  PRICE_PRACTICUM: escapeHtml(money(practicum)),
+  PRICE_PDF: escapeHtml(money(pdf)),
+  SUM_LINE: escapeHtml(`${[marathon, practicum, pdf].map(amount).join(' + ')} = ${money(prices.old)}`),
+  DISCOUNT: String(Math.round((1 - prices.new / prices.old) * 100)),
+  DEADLINE_DATE: escapeHtml(deadlineDate),
+  PAY_HREF: escapeHtml(config.PAY_URL || config.FALLBACK_URL),
+  FALLBACK_URL: escapeHtml(config.FALLBACK_URL),
+  CONFIG_JSON: safeJson({ payUrl: config.PAY_URL || config.FALLBACK_URL, fallbackUrl: config.FALLBACK_URL, deadline }),
+  UMAMI: umamiTag(),
+  JSON_LD: safeJson(jsonLd),
+  STYLES: read('src/styles.css'),
+  SCRIPT: read('src/main.js'),
+};
+
+const today = new Date().toISOString().slice(0, 10);
+const offerLine = isExpired
+  ? `Пропозиція завершилась ${deadlineDate}.`
+  : `Ціна набору: ${money(prices.new)} замість ${money(prices.old)}, до ${deadlineDate} включно (за Києвом).`;
+
+write('site/index.html', render(read('src/index.html'), tokens));
+write('site/404.html', render(read('src/404.html'), tokens));
+write('site/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`);
+write('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${escapeHtml(home)}</loc><lastmod>${today}</lastmod></url>
+</urlset>
+`);
+write('site/llms.txt', `# ${name}
+
+> Набір записаних матеріалів від авторки: ${author}. Мова: українська.
+
+## Що всередині
+- Марафон «4 кроки до своєї мети», 14 уроків
+- Практикум «Зціли свою родову енергію»
+- PDF-практикум «Сила присвяти»
+- Медитація «Зустріч із душею» (у подарунок)
+
+Продаються лише набором. Усе вже в записі, доступ назавжди.
+Марафон не замінює лікування та допомогу фахівця.
+
+## Ціна та строк
+${offerLine}
+
+## Посилання
+- [Сторінка набору](${home})
+- [Telegram авторки](${config.FALLBACK_URL})
+`);
+
+console.log(`Готово: ${url} · ${money(prices.new)} · до ${deadline}${isExpired ? ' · ЗАВЕРШЕНО' : ''}`);
+if (!config.PAY_URL) console.warn('Увага: PAY_URL порожній, кнопки ведуть на FALLBACK_URL');

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="uk"{{HTML_CLASS}}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#E8D9C5">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="{{AUTHOR}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{AUTHOR}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  <meta name="twitter:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter-normal-300-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/cormorant-normal-400-cyrillic.woff2">
+  <link rel="preload" as="image" fetchpriority="high" href="/assets/img/hero-959.webp" imagesrcset="/assets/img/hero-480.webp 480w, /assets/img/hero-959.webp 959w" imagesizes="(max-width: 900px) min(420px, 90vw), 520px">
+  <script>
+    var CONFIG = {{CONFIG_JSON}};
+    if (Date.now() > Date.parse(CONFIG.deadline)) document.documentElement.classList.add('is-expired');
+  </script>{{UMAMI}}
+  <script type="application/ld+json">{{JSON_LD}}</script>
+<style>
+{{STYLES}}</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="kml-container">
+    <a class="brand" href="/" data-umami-event="nabir-home-logo">
+      <img src="/assets/img/logo.webp" width="146" height="112" alt="Логотип">
+      <span><span class="brand-role">Кармолог · Регресолог</span><span class="brand-name">{{AUTHOR}}</span></span>
+    </a>
+    <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-header" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="kml-container hero-row">
+    <div>
+      <p class="kml-eyebrow">Новорічний набір</p>
+      <h1 class="kml-h1" id="hero-title">Рік, який я створюю <em>сама</em></h1>
+      <p class="hero-sub">Чотири продукти для ваших бажань, стосунків і внутрішньої опори. <span data-offer>За ціною, якої ще не було.</span></p>
+      <div data-offer>
+        <p class="price"><s><span class="sr-only">Стара ціна: </span>{{PRICE_OLD}}</s> <strong>{{PRICE_NEW}} за все</strong></p>
+        <p class="discount">Знижка {{DISCOUNT}}%. Лише до {{DEADLINE_DATE}}.</p>
+      </div>
+      <p class="micro" data-offer>Усе вже в записі · Доступ назавжди</p>
+      <p class="discount" data-expired>Пропозиція завершилась</p>
+      <div class="cta" id="heroCta">
+        <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-hero" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      </div>
+      <div class="timer" data-timer data-offer></div>
+    </div>
+    <div class="hero-photo">
+      <img src="/assets/img/hero-959.webp" srcset="/assets/img/hero-480.webp 480w, /assets/img/hero-959.webp 959w" sizes="(max-width: 900px) min(420px, 90vw), 520px" width="959" height="959" fetchpriority="high" alt="{{AUTHOR}} усміхається в осінньому парку">
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec bg-section" aria-labelledby="set-title">
+  <div class="kml-container center">
+    <div class="fade-in">
+      <p class="kml-eyebrow">Чотири продукти</p>
+      <h2 class="kml-h2" id="set-title">Що в наборі</h2>
+      <p class="narrow">Усе вже в записі, доступ назавжди. Не треба чекати старту чи підлаштовуватися під розклад: вмикайте, коли зручно вам.</p>
+    </div>
+    <ul class="cards">
+      <li class="card fade-in">
+        <h3 class="kml-h3">Марафон «4 кроки до своєї мети»</h3>
+        <p class="meta">14 уроків</p>
+        <p>У ньому лише 4 кроки, і вони підходять для будь-якої мети.</p>
+        <p class="card-price" data-offer>{{PRICE_MARATHON}}</p>
+      </li>
+      <li class="card fade-in">
+        <h3 class="kml-h3">Практикум «Зціли свою родову енергію»</h3>
+        <p class="meta">У записі</p>
+        <p>Є окремі практики й медитації.</p>
+        <p class="card-price" data-offer>{{PRICE_PRACTICUM}}</p>
+      </li>
+      <li class="card fade-in">
+        <h3 class="kml-h3">PDF-практикум «Сила присвяти»</h3>
+        <p class="meta">PDF</p>
+        <p>Готові присвяти для понад 15 щоденних ситуацій.</p>
+        <p class="card-price" data-offer>{{PRICE_PDF}}</p>
+      </li>
+      <li class="card fade-in">
+        <h3 class="kml-h3">Медитація «Зустріч із душею»</h3>
+        <p class="meta">Медитація</p>
+        <p>У цій медитації ви стишуєте чужі голоси й зустрічаєтеся зі своєю душею.</p>
+        <p class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9h16v-9M3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.500 12 7c1.500-4.500 5-4 5-2.500S15 7 12 7z"/></svg>Подарунок</p>
+      </li>
+    </ul>
+    <div class="fade-in" data-offer>
+      <p class="sum">{{SUM_LINE}}<br>Медитація в подарунок<br>Увесь набір: <strong>{{PRICE_NEW}}</strong></p>
+    </div>
+    <div class="cta">
+      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-set" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <p class="micro">Усе вже в записі · Доступ назавжди</p>
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec" aria-labelledby="marathon-title">
+  <div class="kml-container narrow">
+    <div class="fade-in">
+      <p class="kml-eyebrow">Марафон</p>
+      <h2 class="kml-h2" id="marathon-title">Марафон «4 кроки до своєї мети»</h2>
+      <p class="lead">Яке бажання ви знову переносите на наступний рік?</p>
+      <p>Гроші, яких вистачає не лише на найнеобхідніше. Подорож, яку відкладаєте. Дім, у якому хочеться жити. Людина, поруч із якою тепло. Можливо, справа не у везінні й не в силі волі. Можливо, вам просто ніхто не показав, що саме робити.</p>
+      <p>Є буддійський метод, якому 2500 років. Сьогодні його називають кармічним менеджментом. У ньому лише 4 кроки, і вони підходять для будь-якої мети.</p>
+      <p class="facts">4 кроки · 14 уроків · усе в записі</p>
+    </div>
+    <div class="fade-in">
+      <h3 class="kml-h3" id="goals-title">Чого ви хочете у новому році?</h3>
+      <div class="goals" id="goals">
+        <p class="goal" data-slug="money"><strong>Фінансового достатку.</strong> Ви багато працюєте, а гроші приходять і одразу йдуть? Причина грошей не в роботі, а в іншому. У чому саме, дізнаєтеся в уроці.</p>
+        <p class="goal" data-slug="travel"><strong>Подорожей.</strong> Дізнаєтеся, які дії відкривають дорогу до країн, про які ви поки що тільки мрієте.</p>
+        <p class="goal" data-slug="home"><strong>Свого дому.</strong> Купити, продати чи зняти: ви знатимете, з чого почати й куди рухатися.</p>
+        <p class="goal" data-slug="love"><strong>Стосунків.</strong> Ви в парі й хочете більше тепла? Чи ще шукаєте свою людину? Дізнаєтеся, які дії допомагають зміцнити стосунки або створити нові.</p>
+        <p class="goal" data-slug="health"><strong>Здоров'я.</strong> Знову відкладаєте себе на потім? Нехай цього року ви будете на першому місці.</p>
+        <p class="goal" data-slug="slim"><strong>Стрункості.</strong> Хочете стати стрункою, але втомилися починати з понеділка? Спробуйте по-іншому.</p>
+        <p class="goal" data-slug="freedom"><strong>Свободи від залежностей.</strong> Отримаєте практику, на яку можна спиратися на шляху до змін.</p>
+      </div>
+      <p>У марафоні 14 уроків, усі в записі. Оберіть одну мету, відкрийте свій урок і почніть діяти вже сьогодні.</p>
+      <p class="disclaimer">Марафон не замінює лікування та допомогу фахівця.</p>
+    </div>
+    <div class="cta">
+      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-marathon" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <p class="micro">Усе вже в записі · Доступ назавжди</p>
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec bg-section" aria-labelledby="story-title">
+  <div class="kml-container split story">
+    <div class="fade-in">
+      <p class="kml-eyebrow">Особиста історія</p>
+      <h2 class="kml-h2" id="story-title">Я сама живу за цим методом</h2>
+      <p class="lead">Франція, Україна, Польща, Молдова, Греція і двічі Австрія. Це лише один мій рік.</p>
+      <p>Куди б я не поїхала, питання з житлом завжди вирішується. А вдома на мене чекає квартира, яку я орендую, саме така, як я хотіла.</p>
+      <p>Ще набагато кращими стали мої стосунки з чоловіком. Я роблю ті самі дії, про які розповідаю в марафоні.</p>
+      <p>Я йду до своїх цілей цими 4 кроками постійно. Тому й ділюся ними з вами.</p>
+      <p class="signature">{{AUTHOR}}</p>
+    </div>
+    <div class="mosaic fade-in">
+      <img src="/assets/img/more-640.webp" srcset="/assets/img/more-360.webp 360w, /assets/img/more-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Наталія в капелюсі над морем">
+      <img src="/assets/img/paryzh-640.webp" srcset="/assets/img/paryzh-360.webp 360w, /assets/img/paryzh-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Долоня на тлі Ейфелевої вежі">
+      <img src="/assets/img/litak-640.webp" srcset="/assets/img/litak-360.webp 360w, /assets/img/litak-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Крило літака над хмарами">
+      <img src="/assets/img/zakhid-640.webp" srcset="/assets/img/zakhid-360.webp 360w, /assets/img/zakhid-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Захід сонця над водою">
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec" aria-labelledby="rid-title">
+  <div class="kml-container split">
+    <div class="fade-in">
+      <p class="kml-eyebrow">Практикум</p>
+      <h2 class="kml-h2" id="rid-title">Практикум «Зціли свою родову енергію»</h2>
+      <p class="lead">Ви давно доросла людина. А досі «мама для своєї мами»?</p>
+      <p>Втома, яка не минає. Гроші, що даються важко. Стосунки, у яких раптом упізнаєте сценарій батьків. Можливо, відповідь варто шукати там, де все почалося: у вашому зв'язку з родом.</p>
+      <h3 class="list-title">Цей практикум для вас, якщо ви:</h3>
+      <ul class="ticks">
+        <li>втомилися від самої втоми</li>
+        <li>питаєте себе: «Чому в мене такі батьки?»</li>
+        <li>носите в собі образу на них</li>
+        <li>маєте дорослих дітей, але досі живете для них</li>
+      </ul>
+      <h3 class="list-title">Що він вам дасть:</h3>
+      <ul class="ticks">
+        <li>нове розуміння батьків і уроків, які ви отримали через них</li>
+        <li>шлях до сепарації без розриву й провини</li>
+        <li>відчуття свого місця в роду</li>
+        <li>більше свободи для вас і ваших дітей</li>
+      </ul>
+      <div class="cta">
+        <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-practicum" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+        <p class="micro">Усе вже в записі · Доступ назавжди</p>
+      </div>
+    </div>
+    <figure class="sticky-photo fade-in">
+      <img src="/assets/img/derevo-840.webp" srcset="/assets/img/derevo-420.webp 420w, /assets/img/derevo-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1284" loading="lazy" decoding="async" alt="Наталія у вишитій сукні під деревом">
+    </figure>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec bg-section" aria-labelledby="sep-title">
+  <div class="kml-container split photo-left">
+    <figure class="fade-in">
+      <img src="/assets/img/ruky-840.webp" srcset="/assets/img/ruky-420.webp 420w, /assets/img/ruky-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1050" loading="lazy" decoding="async" alt="Руки двох людей біля запаленої свічки">
+    </figure>
+    <div class="fade-in">
+      <p class="kml-eyebrow">У практикумі</p>
+      <h2 class="kml-h2" id="sep-title">Енергетична сепарація: свобода для двох</h2>
+      <p class="lead">Дитина вже виросла. А ви досі тримаєте її життя у своїх руках?</p>
+      <p>Ви контролюєте, бо любите й хвилюєтеся. А вона ніби нічого не хоче й ні на що не наважується. Втомлюєтеся ви обидві.</p>
+      <p>Без енергетичної сепарації ні мама, ні дитина не стають по-справжньому вільними.</p>
+      <h3 class="list-title">На практикумі ви побачите, як:</h3>
+      <ul class="ticks">
+        <li>відпустити контроль і залишитися близькими</li>
+        <li>повернути дитині її енергію та відповідальність за власне життя</li>
+        <li>знову згадати про себе й свої бажання</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec bg-card" aria-labelledby="live-title">
+  <div class="kml-container narrow center fade-in">
+    <p class="kml-eyebrow" style="color:var(--accent-dark)">Практики й медитації</p>
+    <h2 class="kml-h2" id="live-title" style="color:var(--accent-dark)">Не лише зрозуміти, а й прожити</h2>
+    <p>Знати, звідки взявся блок, замало. Тому в практикумі є окремі практики й медитації. Вони допоможуть вам опрацювати саме ці питання: стосунки з батьками, сепарацію, своє місце в роду.</p>
+    <p>Кожна людина проживає їх по-своєму. Дозвольте собі побачити, що відкриється вам.</p>
+    <p>А ще всередині: знання від багатьох учителів і приклади з мого життя. Практикум у записі, тож можна зупинитися, подумати й повернутися до важливого ще раз.</p>
+    <p class="promise">Я не обіцяю чарівної пігулки. Але обіцяю: ваш погляд на ситуацію кардинально зміниться.</p>
+    <div class="cta">
+      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-live" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <p class="micro">Усе вже в записі · Доступ назавжди</p>
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec" aria-labelledby="pdf-title">
+  <div class="kml-container narrow">
+    <div class="fade-in">
+      <p class="kml-eyebrow">PDF-практикум</p>
+      <h2 class="kml-h2" id="pdf-title">PDF-практикум «Сила присвяти»</h2>
+      <p class="lead">Ви робите багато доброго. А чи знаєте, куди йде ця енергія?</p>
+      <p>Подарунок подрузі. Смачний обід. Навіть вимитий посуд. Кожну таку дію можна спрямувати на те, чого ви хочете: достаток, стосунки, здоров'я чи подорожі.</p>
+      <p>Для цього є присвята, давня практика з тибетської мудрості. Кілька речень, які не потребують окремого часу у вашому дні.</p>
+    </div>
+    <div class="story-card fade-in">
+      <h3 class="kml-h3">Моя історія</h3>
+      <p>Я завжди любила дарувати подарунки, але мріяла частіше отримувати їх від чоловіка. Почала робити присвяту, і за пару місяців він подарував мені обручку з діамантом. Такого раніше ніколи не було.</p>
+    </div>
+    <div class="fade-in">
+      <h3 class="list-title">Усередині на вас чекають:</h3>
+      <ul class="ticks">
+        <li>готові присвяти для понад 15 щоденних ситуацій</li>
+        <li>присвяти на гроші, стосунки, здоров'я, відпочинок і житло</li>
+        <li>просте пояснення, як скласти власну</li>
+        <li>секретна фраза, яка підсилює кожну присвяту</li>
+      </ul>
+      <p class="highlight">Прочитайте сьогодні й зробіть першу присвяту вже за вечірнім чаєм.</p>
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec bg-section" aria-labelledby="med-title">
+  <div class="kml-container split">
+    <div class="fade-in">
+      <p class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9h16v-9M3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.500 12 7c1.500-4.500 5-4 5-2.500S15 7 12 7z"/></svg>У наборі: подарунок</p>
+      <h2 class="kml-h2" id="med-title">Медитація «Зустріч із душею»</h2>
+      <p class="lead">Ви точно знаєте, чого хочуть від вас інші. А чого хочете ви?</p>
+      <p>Ми дивимося, як живуть інші, і біжимо за тим самим. А потім дивуємося, чому досягнуте не тішить. Бо це була чужа мрія.</p>
+      <p>Ви прийшли сюди прожити своє життя.</p>
+      <p>У цій медитації ви стишуєте чужі голоси й зустрічаєтеся зі своєю душею. Можете уявити її, поговорити з нею, почути відповідь. І повертатися до цієї розмови щоразу, коли треба зрозуміти, куди рухатися далі.</p>
+      <h3 class="list-title">Увімкніть її, коли:</h3>
+      <ul class="ticks">
+        <li>робите все «як треба», а радості немає</li>
+        <li>стоїте перед вибором і не чуєте себе</li>
+        <li>хочете почати рік зі своїх бажань, а не з чужих</li>
+      </ul>
+      <p>У наборі ця медитація йде подарунком.</p>
+    </div>
+    <figure class="fade-in">
+      <img src="/assets/img/dusha-720.webp" srcset="/assets/img/dusha-420.webp 420w, /assets/img/dusha-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Чорно-білий портрет Наталії із заплющеними очима">
+    </figure>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec" id="final" aria-labelledby="final-title">
+  <div class="kml-container split photo-left">
+    <figure class="fade-in">
+      <img src="/assets/img/vinok-720.webp" srcset="/assets/img/vinok-420.webp 420w, /assets/img/vinok-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Новорічний вінок зі свічкою">
+    </figure>
+    <div class="fade-in">
+      <p class="kml-eyebrow">Новорічний набір</p>
+      <h2 class="kml-h2" id="final-title">Нехай цей рік буде вашим</h2>
+      <p>Марафон, два практикуми й медитація в подарунок. Доступ назавжди, тож почати можна з того, що зараз болить або кличе найбільше, а до решти повернутися згодом.</p>
+      <div data-offer>
+        <p class="price"><s><span class="sr-only">Стара ціна: </span>{{PRICE_OLD}}</s> <strong>{{PRICE_NEW}} за все.</strong></p>
+        <p class="discount">Лише до {{DEADLINE_DATE}}.</p>
+        <div class="timer" data-timer></div>
+      </div>
+      <p class="discount" data-expired>Пропозиція завершилась</p>
+      <div class="cta">
+        <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-final" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+        <p class="micro">Усе вже в записі · Доступ назавжди</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="kml-divider"></div>
+
+<section class="sec bg-section" aria-labelledby="faq-title">
+  <div class="kml-container narrow fade-in">
+    <p class="kml-eyebrow">Перед покупкою</p>
+    <h2 class="kml-h2" id="faq-title">Питання й відповіді</h2>
+    <details>
+      <summary data-umami-event="nabir-faq-separately">Чи можна купити продукти окремо?</summary>
+      <p>Ні, лише набором.</p>
+    </details>
+    <details>
+      <summary data-umami-event="nabir-faq-recorded">Це в записі чи треба чекати старту?</summary>
+      <p>Усе вже в записі, доступ назавжди. Не треба чекати старту чи підлаштовуватися під розклад.</p>
+    </details>
+    <details>
+      <summary data-umami-event="nabir-faq-time">У мене мало часу.</summary>
+      <p>Вмикайте, коли зручно вам. Практикум можна зупинити й повернутися до важливого ще раз. Присвяти не потребують окремого часу у вашому дні.</p>
+    </details>
+    <details>
+      <summary data-umami-event="nabir-faq-start">З чого почати?</summary>
+      <p>З того, що зараз болить або кличе найбільше, а до решти повернутися згодом.</p>
+    </details>
+    <details>
+      <summary data-umami-event="nabir-faq-treatment">Це замінює лікування?</summary>
+      <p>Ні, не замінює лікування та допомогу фахівця.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="kml-container">
+    <div class="footer-row">
+      <p>© {{YEAR}} {{AUTHOR}}</p>
+      <p><a href="{{FALLBACK_URL}}" target="_blank" rel="noopener noreferrer" data-umami-event="telegram-click">Telegram</a></p>
+    </div>
+    <p>Марафон не замінює лікування та допомогу фахівця.</p>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky" data-offer>
+  <b>{{PRICE_NEW}}</b>
+  <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-sticky" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+</div>
+
+<script>
+{{SCRIPT}}</script>
+</body>
+</html>
