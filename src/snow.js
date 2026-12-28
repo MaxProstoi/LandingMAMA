@@ -7,10 +7,13 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   var phone = window.matchMedia('(max-width: 768px)');
-  var STEP = 6, RADIUS = 40, GROW_SECONDS = 12, MAX_CAPS = 24, INSET = 8;
+  var STEP = 6, RADIUS = 40, REGROW_SECONDS = 25, MAX_CAPS = 24, INSET = 6, TAPER = 30;
+  var LOW = 6, HIGH = 13;
 
   var canvas, ctx, color, width, height, frame = 0, last = 0;
-  var flakes = [], debris = [], caps = [], seen = [];
+  var flakes = [], debris = [], caps = [], pending = 0;
+  /* Світлі блоки є лише там, де тема задає --snow-on-light */
+  var light = null, zones = [];
   var mouse = { x: -999, y: -999 };
   var enabled = true;
   try { enabled = localStorage.getItem(KEY) !== '0'; } catch (e) { /* сховище недоступне */ }
@@ -38,33 +41,42 @@
     flakes.length = count;
   }
 
-  /* Шапка снігу: стабільний нерівний профіль для кожного елемента */
-  function capFor(el) {
-    var i = seen.indexOf(el);
-    if (i >= 0) return caps[i];
-    seen.push(el);
-    return (caps[seen.length - 1] = { el: el, seed: seen.length * 977 + 13, grown: [], max: [], visible: false });
+  /* Вертикальні межі світлих блоків у координатах документа; рахуються лише після зміни розмірів */
+  function measureZones() {
+    zones = [].map.call(document.querySelectorAll('[data-tone="light"]'), function (el) {
+      var rect = el.getBoundingClientRect();
+      return [rect.top + window.pageYOffset, rect.bottom + window.pageYOffset];
+    });
+  }
+
+  function onLight(y) {
+    for (var i = 0; i < zones.length; i++) if (y >= zones[i][0] && y < zones[i][1]) return true;
+    return false;
+  }
+
+  /* Шапка снігу: повна одразу, профіль залежить лише від порядкового номера елемента */
+  function profile(index) {
+    var random = seeded((index + 1) * 48271977 % 2147483647), level = (LOW + HIGH) / 2;
+    random(); random(); // перші значення малих seed майже однакові
+    return function () {
+      level = Math.max(LOW, Math.min(HIGH, level + (random() - 0.5) * 7));
+      return level;
+    };
   }
 
   function fitColumns(cap, count) {
-    if (cap.max.length === count) return;
-    var random = seeded(cap.seed), level = 4;
-    cap.max = [];
-    for (var i = 0; i < count; i++) {
-      level = Math.max(2, Math.min(7, level + (random() - 0.5) * 2.6));
-      cap.max.push(level);
-      if (cap.grown[i] === undefined) cap.grown[i] = 0;
-    }
+    while (cap.max.length < count) { cap.max.push(cap.next()); cap.kept.push(1); }
   }
 
-  function drawCap(cap, dt) {
+  /* wipe: чи можна змахувати мишею (лише з мишею та без reduced-motion) */
+  function drawCap(cap, dt, wipe) {
     var el = cap.el, rect = el.getBoundingClientRect();
-    if (!rect.width || rect.top < 0 || rect.top > height + 8) return false;
+    if (!rect.width || rect.top < -2 || rect.top > height + HIGH) return false;
     if (el.closest('.fade-in--armed:not(.visible)')) return false;
-    var count = Math.max(2, Math.floor((rect.width - INSET * 2) / STEP));
+    var span = rect.width - INSET * 2, count = Math.max(2, Math.ceil(span / STEP));
     fitColumns(cap, count);
-    var step = (rect.width - INSET * 2) / count, left = rect.left + INSET, base = rect.top + 1;
-    var near = mouse.y > rect.top - RADIUS && mouse.y < rect.top + RADIUS;
+    var step = span / count, left = rect.left + INSET, base = rect.top + 1;
+    var near = wipe && mouse.y > rect.top - RADIUS && mouse.y < rect.top + RADIUS;
 
     ctx.beginPath();
     ctx.moveTo(left, base);
@@ -72,23 +84,38 @@
     for (var i = 0; i < count; i++) {
       var cx = left + (i + 0.5) * step;
       if (near && Math.hypot(mouse.x - cx, mouse.y - rect.top) < RADIUS) {
-        if (cap.grown[i] > 0.25 && debris.length < 30 && Math.random() < 0.2) {
+        if (cap.kept[i] > 0.25 && debris.length < 30 && Math.random() < 0.2) {
           debris.push({ x: cx, y: base - 3, r: between(0.8, 1.8), vx: between(-25, 25), vy: between(-10, 30), life: 1 });
         }
-        cap.grown[i] = 0;
+        cap.kept[i] = 0;
       } else {
-        cap.grown[i] = Math.min(1, cap.grown[i] + dt / GROW_SECONDS);
+        cap.kept[i] = Math.min(1, cap.kept[i] + dt / REGROW_SECONDS);
       }
-      var top = base - 1 - cap.max[i] * cap.grown[i];
+      // плавний спад до кутів
+      var edge = Math.min(1, Math.min(cx - left, left + span - cx) / TAPER);
+      var top = base - 1 - cap.max[i] * cap.kept[i] * Math.sqrt(edge * (2 - edge));
       ctx.quadraticCurveTo(x, y, (x + cx) / 2, (y + top) / 2);
       x = cx;
       y = top;
     }
-    ctx.quadraticCurveTo(x, y, left + count * step, base);
-    ctx.closePath();
-    ctx.globalAlpha = 0.85;
+    ctx.quadraticCurveTo(x, y, left + span, base);
+    var pale = light && cap.light;
+    ctx.globalAlpha = pale ? 1 : 0.9;
+    ctx.fillStyle = pale ? light.cap : color;
     ctx.fill();
+    if (pale) {
+      ctx.strokeStyle = light.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     return true;
+  }
+
+  function drawCaps(dt, wipe) {
+    var drawn = 0;
+    for (var c = 0; c < caps.length && drawn < MAX_CAPS; c++) {
+      if (caps[c].visible && drawCap(caps[c], dt, wipe)) drawn++;
+    }
   }
 
   function dot(x, y, r, alpha) {
@@ -103,7 +130,7 @@
     var dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
     last = now;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = color;
+    var scrolled = window.pageYOffset;
 
     var interactive = mode === 'interactive' && fine.matches;
     for (var i = 0; i < flakes.length; i++) {
@@ -118,14 +145,13 @@
       f.y += f.vy * dt;
       if (f.y > height + 4) flakes[i] = f = newFlake(-4);
       if (f.x < -4) f.x = width + 4; else if (f.x > width + 4) f.x = -4;
-      dot(f.x, f.y, f.r, f.a);
+      var pale = light && onLight(f.y + scrolled);
+      ctx.fillStyle = pale ? light.flake : color;
+      // на світлому прозорість 0.5–0.8
+      dot(f.x, f.y, f.r, pale ? 0.5 + (f.a - 0.35) * 0.66 : f.a);
     }
 
-    if (!interactive) return;
-    var drawn = 0;
-    for (var c = 0; c < caps.length && drawn < MAX_CAPS; c++) {
-      if (caps[c].visible && drawCap(caps[c], dt)) drawn++;
-    }
+    drawCaps(dt, interactive);
     for (var j = debris.length - 1; j >= 0; j--) {
       var p = debris[j];
       p.life -= dt;
@@ -133,17 +159,33 @@
       p.vy += 120 * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      ctx.fillStyle = light && onLight(p.y + scrolled) ? light.flake : color;
       dot(p.x, p.y, p.r, p.life * 0.8);
     }
   }
 
+  /* reduced-motion: без анімації, кадр перемальовується лише коли сторінка зрушила */
+  function paintStill() {
+    pending = 0;
+    if (!still.matches) return;
+    ctx.clearRect(0, 0, width, height);
+    if (!enabled) return;
+    drawCaps(0, false);
+  }
+
+  function repaint() {
+    if (still.matches && !pending) pending = requestAnimationFrame(paintStill);
+  }
+
   function update() {
-    button.hidden = still.matches;
+    var shown = enabled && (!still.matches || caps.length > 0);
+    button.hidden = still.matches && !caps.length;
     button.setAttribute('aria-pressed', enabled);
+    canvas.style.display = shown ? '' : 'none';
     var run = enabled && !still.matches && !document.hidden;
-    canvas.style.display = enabled && !still.matches ? '' : 'none';
     if (run && !frame) { last = performance.now(); frame = requestAnimationFrame(draw); }
     if (!run && frame) { cancelAnimationFrame(frame); frame = 0; }
+    repaint();
   }
 
   function start() {
@@ -153,21 +195,34 @@
     ctx = canvas.getContext('2d');
     if (!ctx) return;
     document.body.appendChild(canvas);
-    color = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim();
+    var styles = getComputedStyle(document.documentElement);
+    var token = function (name) { return styles.getPropertyValue(name).trim(); };
+    color = token('--snow');
     resize();
+    if (token('--snow-on-light')) {
+      light = { flake: token('--snow-on-light'), cap: token('--cap-on-light'), line: token('--cap-line') };
+      measureZones();
+      // розкритий FAQ чи зміна вкладки змінюють висоту сторінки
+      if (window.ResizeObserver) new ResizeObserver(function () { measureZones(); repaint(); }).observe(document.body);
+    }
 
     if (mode === 'interactive' && 'IntersectionObserver' in window) {
+      var targets = Array.prototype.slice.call(document.querySelectorAll('[data-snow]'));
+      caps = targets.map(function (el, i) { return { el: el, light: !!el.closest('[data-tone="light"]'), next: profile(i), max: [], kept: [], visible: false }; });
       var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { capFor(entry.target).visible = entry.isIntersecting; });
+        entries.forEach(function (entry) { caps[targets.indexOf(entry.target)].visible = entry.isIntersecting; });
+        repaint();
       });
-      document.querySelectorAll('[data-snow]').forEach(function (el) { observer.observe(el); });
+      targets.forEach(function (el) { observer.observe(el); });
+      window.addEventListener('scroll', repaint, { passive: true });
+      document.addEventListener('toggle', repaint, true);
       window.addEventListener('pointermove', function (e) {
         if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; }
       }, { passive: true });
       document.documentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
     }
 
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', function () { resize(); if (light) measureZones(); repaint(); }, { passive: true });
     document.addEventListener('visibilitychange', update);
     still.addEventListener('change', update);
     button.addEventListener('click', function () {

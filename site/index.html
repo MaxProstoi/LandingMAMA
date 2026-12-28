@@ -62,6 +62,7 @@
 :root {
   --serif: 'Cormorant Garamond', serif;
   --shade-alpha: 72%;
+  --price-sale: #E8605A;
   --edge: max(24px, calc((100% - 1200px) / 2 + 24px));
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -96,6 +97,8 @@ p { margin: 0 0 18px; }
 a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .cta { margin-top: 36px; }
 .micro { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 12px 0 0; }
+/* Нова ціна набору; селектор сильніший за золотий колір .price, .sum і .sticky */
+.price-box .price-sale, .sum .price-sale, .sticky .price-sale { color: var(--price-sale); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Шапка */
@@ -120,29 +123,38 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .has-bg > .bg img { width: 100%; height: 100%; max-width: none; border-radius: 0; }
 .has-bg::after { content: ""; z-index: -1; background: color-mix(in srgb, var(--bg) var(--shade-alpha), transparent); }
 .has-bg .micro, .has-bg .kml-eyebrow, .has-bg .timer-label { color: var(--text-2); }
+#final .price-box { margin-top: 28px; }
 .has-bg .price s { color: var(--text-2); }
 
 /* Рамки фото */
-figure img, .hero-photo img, .mosaic img { border: 1px solid var(--line); }
-.has-bg figure img, .hero-photo img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+figure img, .mosaic img { border: 1px solid var(--line); }
+.has-bg figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
-/* Hero */
-.hero { padding: 144px 0 88px; }
-.hero-row { display: grid; grid-template-columns: 52fr 48fr; gap: 64px; align-items: center; }
-.hero-sub { font-size: 18px; max-width: 480px; }
-.hero-photo img { width: 100%; max-width: 500px; aspect-ratio: 1; margin-left: auto; filter: brightness(0.96); }
-.price-box { max-width: 480px; margin: 28px 0 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+/* Hero: одна колонка, висоту задає вміст */
+.hero { display: flex; flex-direction: column; justify-content: center; min-height: 640px; padding: 137px 0 56px; }
+.hero > .kml-container { width: 100%; }
+.hero-col { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; max-width: 640px; }
+.hero-col > * { margin: 0; }
+.hero .kml-eyebrow { color: var(--accent); }
+.hero .kml-h1 { font-weight: 400; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.1; max-width: 7.2em; }
+.hero-sub { font-size: clamp(1.15rem, 1rem + 0.45vw, 1.3rem); line-height: 1.55; max-width: 52ch; }
+.includes { list-style: none; padding: 0; width: 100%; max-width: 560px; }
+.includes li { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+.includes li:first-child { border-top: 1px solid var(--line); }
+.includes svg { flex: none; width: 11px; height: 11px; fill: none; stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
+.inc-price { margin-left: 8px; color: var(--text-2); white-space: nowrap; }
+.price-box { width: 100%; max-width: 560px; margin: 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; font-family: var(--serif); font-weight: 500; line-height: 1.2; margin: 0 0 6px; }
 .price s { font-size: 24px; color: var(--muted); text-decoration-color: var(--accent); }
 .price strong { font-size: 46px; color: var(--accent); }
 .discount { color: var(--text); margin: 0; }
-.hero .micro[data-offer] { margin-top: 16px; }
-.hero .cta { margin-top: 20px; }
 .timer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-top: 20px; min-height: 36px; }
 .timer-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
 .timer b { font-family: var(--serif); font-size: 32px; line-height: 1.2; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; margin-right: 4px; }
 .timer-part { font-size: 14px; }
 .timer:not(.is-on) { visibility: hidden; }
+.hero .timer { margin: 0; }
+.hero .price-box { padding: 14px 20px; }
 
 /* Що в наборі */
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; list-style: none; padding: 0; margin: 48px 0 40px; }
@@ -198,7 +210,7 @@ figure img, .hero-photo img, .mosaic img { border: 1px solid var(--line); }
 .promise { font-family: var(--serif); font-style: italic; font-size: 32px; line-height: 1.45; color: var(--text); }
 
 /* FAQ */
-details { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0 22px; }
+details { margin-top: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0 22px; }
 details[open] { background: var(--surface-2); }
 summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; list-style: none; cursor: pointer; padding: 18px 0; font-family: var(--serif); font-weight: 500; font-size: 23px; line-height: 1.35; color: var(--text); }
 summary:hover { color: var(--accent); }
@@ -227,19 +239,20 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
-  .hero-row, .split, .split.photo-left, .split.story { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .split, .split.photo-left, .split.story { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .split > figure { max-width: 420px; width: 100%; }
   .split.photo-left > figure { order: 2; }
   .sticky-photo { position: static; }
-  .hero-photo img { margin: 0; max-width: 420px; }
   .mosaic { justify-self: start; }
 }
 @media (max-width: 768px) {
   .sec { padding: 80px 0; }
-  .kml-h1 { font-size: clamp(32px, 9vw, 44px); }
+  .hero .kml-h1 { max-width: 5.6em; }
+  .hero-col { gap: 24px; }
   .kml-h2 { font-size: 36px; }
   .lead { font-size: 26px; }
-  .hero { padding: 108px 0 64px; }
+  .hero { padding: 126px 0 56px; }
+  .hero-sub { font-size: 1.15rem; }
   .kml-eyebrow { margin-bottom: 14px; }
   .brand img { height: 44px; }
   .cta .kml-btn-main { display: block; }
@@ -259,6 +272,14 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   .header-actions { gap: 8px; }
   .snow-toggle { width: 36px; height: 36px; }
   .header .kml-btn-main { padding: 9px 12px; font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .header .kml-container { padding: 0 20px; }
+  .brand { gap: 6px; }
+  .brand img { height: 30px; }
+  .brand-name { font-size: 14px; }
+  .snow-toggle { width: 32px; height: 32px; }
+  .header .kml-btn-main { padding: 9px 10px; }
 }
 @media (max-width: 359px) {
   .header .kml-container { gap: 6px; }
@@ -293,36 +314,39 @@ html:not(.is-expired) [data-expired] { display: none !important; }
 
 <main>
 
-<section class="hero has-bg" aria-labelledby="hero-title">
+<section data-tone="dark" class="hero has-bg" aria-labelledby="hero-title">
   <picture class="bg">
     <source media="(max-width: 768px)" srcset="/assets/img/graphite-hero-m.webp" width="750" height="1200">
-    <img src="/assets/img/graphite-hero-d.webp" width="1600" height="1000" fetchpriority="high" alt="">
+    <img src="/assets/img/graphite-hero-d.webp" width="1600" height="1000" fetchpriority="high" alt="" role="presentation">
   </picture>
-  <div class="kml-container hero-row">
-    <div>
+  <div class="kml-container">
+    <div class="hero-col">
       <p class="kml-eyebrow">Новорічний набір</p>
       <h1 class="kml-h1" id="hero-title">Рік, який я створюю <em>сама</em></h1>
       <p class="hero-sub">Чотири продукти для ваших бажань, стосунків і внутрішньої опори. <span data-offer>За ціною, якої ще не було.</span></p>
+      <ul class="includes">
+        <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.600L11 6 7.400 7.400 6 11 4.600 7.400 1 6l3.600-1.400z"/></svg><span>Марафон «4 кроки до своєї мети» <span class="inc-price" data-offer>2000 грн</span></span></li>
+        <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.600L11 6 7.400 7.400 6 11 4.600 7.400 1 6l3.600-1.400z"/></svg><span>Практикум «Зціли свою родову енергію» <span class="inc-price" data-offer>1500 грн</span></span></li>
+        <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.600L11 6 7.400 7.400 6 11 4.600 7.400 1 6l3.600-1.400z"/></svg><span>PDF-практикум «Сила присвяти» <span class="inc-price" data-offer>400 грн</span></span></li>
+        <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.600L11 6 7.400 7.400 6 11 4.600 7.400 1 6l3.600-1.400z"/></svg><span>Медитація «Зустріч із душею» <span class="inc-price">Подарунок</span></span></li>
+      </ul>
       <div class="price-box" data-offer data-snow>
-        <p class="price"><s><span class="sr-only">Стара ціна: </span>3900 грн</s> <strong>999 грн за все</strong></p>
+        <p class="price"><s><span class="sr-only">Стара ціна: </span>3900 грн</s> <strong><span class="price-sale">999 грн</span> за все</strong></p>
         <p class="discount">Знижка 74%. Лише до 15 січня.</p>
       </div>
-      <p class="micro" data-offer>Усе вже в записі · Доступ назавжди</p>
+      <div class="timer" data-timer data-offer></div>
       <p class="discount" data-expired>Пропозиція завершилась</p>
       <div class="cta" id="heroCta">
         <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-hero" href="https://t.me/natavaissier" rel="noopener noreferrer">Забрати весь набір</a>
+        <p class="micro" data-offer>Усе вже в записі · Доступ назавжди</p>
       </div>
-      <div class="timer" data-timer data-offer></div>
-    </div>
-    <div class="hero-photo">
-      <img data-snow src="/assets/img/hero-959.webp" srcset="/assets/img/hero-480.webp 480w, /assets/img/hero-959.webp 959w" sizes="(max-width: 900px) min(420px, 90vw), 520px" width="959" height="959" fetchpriority="high" alt="Наталія Вессьєр усміхається в осінньому парку">
     </div>
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
+<div class="kml-divider" data-tone="dark" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
 
-<section class="sec" aria-labelledby="set-title">
+<section data-tone="dark" class="sec" aria-labelledby="set-title">
   <div class="kml-container">
     <div class="fade-in">
       <p class="kml-eyebrow">Чотири продукти</p>
@@ -356,7 +380,7 @@ html:not(.is-expired) [data-expired] { display: none !important; }
       </li>
     </ul>
     <div class="fade-in" data-offer>
-      <p class="sum">2000 + 1500 + 400 = 3900 грн<br>Медитація в подарунок<br>Увесь набір: <strong>999 грн</strong></p>
+      <p class="sum">2000 + 1500 + 400 = 3900 грн<br>Медитація в подарунок<br>Увесь набір: <strong class="price-sale">999 грн</strong></p>
     </div>
     <div class="cta">
       <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-set" href="https://t.me/natavaissier" rel="noopener noreferrer">Забрати весь набір</a>
@@ -365,9 +389,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
+<div class="kml-divider" data-tone="light" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
-<section class="sec" aria-labelledby="marathon-title">
+<section data-tone="light" class="sec" aria-labelledby="marathon-title">
   <div class="kml-container narrow">
     <div class="fade-in">
       <p class="kml-eyebrow">Марафон</p>
@@ -398,9 +422,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
+<div class="kml-divider" data-tone="light" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section class="sec" aria-labelledby="story-title">
+<section data-tone="light" class="sec" aria-labelledby="story-title">
   <div class="kml-container split story">
     <div class="fade-in">
       <p class="kml-eyebrow">Особиста історія</p>
@@ -420,9 +444,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
+<div class="kml-divider" data-tone="dark" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
-<section class="sec" aria-labelledby="rid-title">
+<section data-tone="dark" class="sec" aria-labelledby="rid-title">
   <div class="kml-container split">
     <div class="fade-in">
       <p class="kml-eyebrow">Практикум</p>
@@ -454,9 +478,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
+<div class="kml-divider" data-tone="dark" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
 
-<section class="sec" aria-labelledby="sep-title">
+<section data-tone="dark" class="sec" aria-labelledby="sep-title">
   <div class="kml-container split photo-left">
     <figure class="fade-in">
       <img data-snow src="/assets/img/ruky-840.webp" srcset="/assets/img/ruky-420.webp 420w, /assets/img/ruky-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1050" loading="lazy" decoding="async" alt="Руки двох людей біля запаленої свічки">
@@ -477,9 +501,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
+<div class="kml-divider" data-tone="dark" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section class="sec" aria-labelledby="live-title">
+<section data-tone="dark" class="sec" aria-labelledby="live-title">
   <div class="kml-container narrow fade-in">
     <p class="kml-eyebrow">Практики й медитації</p>
     <h2 class="kml-h2" id="live-title">Не лише зрозуміти, а й <em>прожити</em></h2>
@@ -494,9 +518,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
+<div class="kml-divider" data-tone="light" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
-<section class="sec" aria-labelledby="pdf-title">
+<section data-tone="light" class="sec" aria-labelledby="pdf-title">
   <div class="kml-container narrow">
     <div class="fade-in">
       <p class="kml-eyebrow">PDF-практикум</p>
@@ -522,9 +546,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
+<div class="kml-divider" data-tone="dark" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
 
-<section class="sec" aria-labelledby="med-title">
+<section data-tone="dark" class="sec" aria-labelledby="med-title">
   <div class="kml-container split">
     <div class="fade-in">
       <p class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9h16v-9M3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.500 12 7c1.500-4.500 5-4 5-2.500S15 7 12 7z"/></svg>У наборі: подарунок</p>
@@ -547,16 +571,16 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
+<div class="kml-divider" data-tone="light" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section class="sec has-bg" id="final" aria-labelledby="final-title">
+<section data-tone="light" class="sec has-bg" id="final" aria-labelledby="final-title">
   <picture class="bg">
     <source media="(max-width: 768px)" srcset="/assets/img/graphite-final-m.webp" width="750" height="1200">
     <img src="/assets/img/graphite-final-d.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="">
   </picture>
   <div class="kml-container split photo-left">
     <figure class="fade-in">
-      <img data-snow src="/assets/img/vinok-720.webp" srcset="/assets/img/vinok-420.webp 420w, /assets/img/vinok-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Новорічний вінок зі свічкою">
+      <img data-snow src="/assets/img/natalia-park-720.webp" srcset="/assets/img/natalia-park-420.webp 420w, /assets/img/natalia-park-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Наталія Вессьєр усміхається в осінньому парку">
     </figure>
     <div class="fade-in">
       <p class="kml-eyebrow">Новорічний набір</p>
@@ -564,7 +588,7 @@ html:not(.is-expired) [data-expired] { display: none !important; }
       <p>Марафон, два практикуми й медитація в подарунок. Доступ назавжди, тож почати можна з того, що зараз болить або кличе найбільше, а до решти повернутися згодом.</p>
       <div data-offer>
         <div class="price-box" data-snow>
-          <p class="price"><s><span class="sr-only">Стара ціна: </span>3900 грн</s> <strong>999 грн за все.</strong></p>
+          <p class="price"><s><span class="sr-only">Стара ціна: </span>3900 грн</s> <strong><span class="price-sale">999 грн</span> за все.</strong></p>
           <p class="discount">Лише до 15 січня.</p>
         </div>
         <div class="timer" data-timer></div>
@@ -578,9 +602,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   </div>
 </section>
 
-<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
+<div class="kml-divider" data-tone="light" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
-<section class="sec" aria-labelledby="faq-title">
+<section data-tone="light" class="sec" aria-labelledby="faq-title">
   <div class="kml-container narrow fade-in">
     <p class="kml-eyebrow">Перед покупкою</p>
     <h2 class="kml-h2" id="faq-title">Питання й відповіді</h2>
@@ -620,7 +644,7 @@ html:not(.is-expired) [data-expired] { display: none !important; }
 </footer>
 
 <div class="sticky" id="sticky" data-offer>
-  <b>999 грн</b>
+  <b class="price-sale">999 грн</b>
   <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-sticky" href="https://t.me/natavaissier" rel="noopener noreferrer">Забрати весь набір</a>
 </div>
 
@@ -791,10 +815,13 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   var phone = window.matchMedia('(max-width: 768px)');
-  var STEP = 6, RADIUS = 40, GROW_SECONDS = 12, MAX_CAPS = 24, INSET = 8;
+  var STEP = 6, RADIUS = 40, REGROW_SECONDS = 25, MAX_CAPS = 24, INSET = 6, TAPER = 30;
+  var LOW = 6, HIGH = 13;
 
   var canvas, ctx, color, width, height, frame = 0, last = 0;
-  var flakes = [], debris = [], caps = [], seen = [];
+  var flakes = [], debris = [], caps = [], pending = 0;
+  /* Світлі блоки є лише там, де тема задає --snow-on-light */
+  var light = null, zones = [];
   var mouse = { x: -999, y: -999 };
   var enabled = true;
   try { enabled = localStorage.getItem(KEY) !== '0'; } catch (e) { /* сховище недоступне */ }
@@ -822,33 +849,42 @@ html:not(.is-expired) [data-expired] { display: none !important; }
     flakes.length = count;
   }
 
-  /* Шапка снігу: стабільний нерівний профіль для кожного елемента */
-  function capFor(el) {
-    var i = seen.indexOf(el);
-    if (i >= 0) return caps[i];
-    seen.push(el);
-    return (caps[seen.length - 1] = { el: el, seed: seen.length * 977 + 13, grown: [], max: [], visible: false });
+  /* Вертикальні межі світлих блоків у координатах документа; рахуються лише після зміни розмірів */
+  function measureZones() {
+    zones = [].map.call(document.querySelectorAll('[data-tone="light"]'), function (el) {
+      var rect = el.getBoundingClientRect();
+      return [rect.top + window.pageYOffset, rect.bottom + window.pageYOffset];
+    });
+  }
+
+  function onLight(y) {
+    for (var i = 0; i < zones.length; i++) if (y >= zones[i][0] && y < zones[i][1]) return true;
+    return false;
+  }
+
+  /* Шапка снігу: повна одразу, профіль залежить лише від порядкового номера елемента */
+  function profile(index) {
+    var random = seeded((index + 1) * 48271977 % 2147483647), level = (LOW + HIGH) / 2;
+    random(); random(); // перші значення малих seed майже однакові
+    return function () {
+      level = Math.max(LOW, Math.min(HIGH, level + (random() - 0.5) * 7));
+      return level;
+    };
   }
 
   function fitColumns(cap, count) {
-    if (cap.max.length === count) return;
-    var random = seeded(cap.seed), level = 4;
-    cap.max = [];
-    for (var i = 0; i < count; i++) {
-      level = Math.max(2, Math.min(7, level + (random() - 0.5) * 2.6));
-      cap.max.push(level);
-      if (cap.grown[i] === undefined) cap.grown[i] = 0;
-    }
+    while (cap.max.length < count) { cap.max.push(cap.next()); cap.kept.push(1); }
   }
 
-  function drawCap(cap, dt) {
+  /* wipe: чи можна змахувати мишею (лише з мишею та без reduced-motion) */
+  function drawCap(cap, dt, wipe) {
     var el = cap.el, rect = el.getBoundingClientRect();
-    if (!rect.width || rect.top < 0 || rect.top > height + 8) return false;
+    if (!rect.width || rect.top < -2 || rect.top > height + HIGH) return false;
     if (el.closest('.fade-in--armed:not(.visible)')) return false;
-    var count = Math.max(2, Math.floor((rect.width - INSET * 2) / STEP));
+    var span = rect.width - INSET * 2, count = Math.max(2, Math.ceil(span / STEP));
     fitColumns(cap, count);
-    var step = (rect.width - INSET * 2) / count, left = rect.left + INSET, base = rect.top + 1;
-    var near = mouse.y > rect.top - RADIUS && mouse.y < rect.top + RADIUS;
+    var step = span / count, left = rect.left + INSET, base = rect.top + 1;
+    var near = wipe && mouse.y > rect.top - RADIUS && mouse.y < rect.top + RADIUS;
 
     ctx.beginPath();
     ctx.moveTo(left, base);
@@ -856,23 +892,38 @@ html:not(.is-expired) [data-expired] { display: none !important; }
     for (var i = 0; i < count; i++) {
       var cx = left + (i + 0.5) * step;
       if (near && Math.hypot(mouse.x - cx, mouse.y - rect.top) < RADIUS) {
-        if (cap.grown[i] > 0.25 && debris.length < 30 && Math.random() < 0.2) {
+        if (cap.kept[i] > 0.25 && debris.length < 30 && Math.random() < 0.2) {
           debris.push({ x: cx, y: base - 3, r: between(0.8, 1.8), vx: between(-25, 25), vy: between(-10, 30), life: 1 });
         }
-        cap.grown[i] = 0;
+        cap.kept[i] = 0;
       } else {
-        cap.grown[i] = Math.min(1, cap.grown[i] + dt / GROW_SECONDS);
+        cap.kept[i] = Math.min(1, cap.kept[i] + dt / REGROW_SECONDS);
       }
-      var top = base - 1 - cap.max[i] * cap.grown[i];
+      // плавний спад до кутів
+      var edge = Math.min(1, Math.min(cx - left, left + span - cx) / TAPER);
+      var top = base - 1 - cap.max[i] * cap.kept[i] * Math.sqrt(edge * (2 - edge));
       ctx.quadraticCurveTo(x, y, (x + cx) / 2, (y + top) / 2);
       x = cx;
       y = top;
     }
-    ctx.quadraticCurveTo(x, y, left + count * step, base);
-    ctx.closePath();
-    ctx.globalAlpha = 0.85;
+    ctx.quadraticCurveTo(x, y, left + span, base);
+    var pale = light && cap.light;
+    ctx.globalAlpha = pale ? 1 : 0.9;
+    ctx.fillStyle = pale ? light.cap : color;
     ctx.fill();
+    if (pale) {
+      ctx.strokeStyle = light.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     return true;
+  }
+
+  function drawCaps(dt, wipe) {
+    var drawn = 0;
+    for (var c = 0; c < caps.length && drawn < MAX_CAPS; c++) {
+      if (caps[c].visible && drawCap(caps[c], dt, wipe)) drawn++;
+    }
   }
 
   function dot(x, y, r, alpha) {
@@ -887,7 +938,7 @@ html:not(.is-expired) [data-expired] { display: none !important; }
     var dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
     last = now;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = color;
+    var scrolled = window.pageYOffset;
 
     var interactive = mode === 'interactive' && fine.matches;
     for (var i = 0; i < flakes.length; i++) {
@@ -902,14 +953,13 @@ html:not(.is-expired) [data-expired] { display: none !important; }
       f.y += f.vy * dt;
       if (f.y > height + 4) flakes[i] = f = newFlake(-4);
       if (f.x < -4) f.x = width + 4; else if (f.x > width + 4) f.x = -4;
-      dot(f.x, f.y, f.r, f.a);
+      var pale = light && onLight(f.y + scrolled);
+      ctx.fillStyle = pale ? light.flake : color;
+      // на світлому прозорість 0.5–0.8
+      dot(f.x, f.y, f.r, pale ? 0.5 + (f.a - 0.35) * 0.66 : f.a);
     }
 
-    if (!interactive) return;
-    var drawn = 0;
-    for (var c = 0; c < caps.length && drawn < MAX_CAPS; c++) {
-      if (caps[c].visible && drawCap(caps[c], dt)) drawn++;
-    }
+    drawCaps(dt, interactive);
     for (var j = debris.length - 1; j >= 0; j--) {
       var p = debris[j];
       p.life -= dt;
@@ -917,17 +967,33 @@ html:not(.is-expired) [data-expired] { display: none !important; }
       p.vy += 120 * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      ctx.fillStyle = light && onLight(p.y + scrolled) ? light.flake : color;
       dot(p.x, p.y, p.r, p.life * 0.8);
     }
   }
 
+  /* reduced-motion: без анімації, кадр перемальовується лише коли сторінка зрушила */
+  function paintStill() {
+    pending = 0;
+    if (!still.matches) return;
+    ctx.clearRect(0, 0, width, height);
+    if (!enabled) return;
+    drawCaps(0, false);
+  }
+
+  function repaint() {
+    if (still.matches && !pending) pending = requestAnimationFrame(paintStill);
+  }
+
   function update() {
-    button.hidden = still.matches;
+    var shown = enabled && (!still.matches || caps.length > 0);
+    button.hidden = still.matches && !caps.length;
     button.setAttribute('aria-pressed', enabled);
+    canvas.style.display = shown ? '' : 'none';
     var run = enabled && !still.matches && !document.hidden;
-    canvas.style.display = enabled && !still.matches ? '' : 'none';
     if (run && !frame) { last = performance.now(); frame = requestAnimationFrame(draw); }
     if (!run && frame) { cancelAnimationFrame(frame); frame = 0; }
+    repaint();
   }
 
   function start() {
@@ -937,21 +1003,34 @@ html:not(.is-expired) [data-expired] { display: none !important; }
     ctx = canvas.getContext('2d');
     if (!ctx) return;
     document.body.appendChild(canvas);
-    color = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim();
+    var styles = getComputedStyle(document.documentElement);
+    var token = function (name) { return styles.getPropertyValue(name).trim(); };
+    color = token('--snow');
     resize();
+    if (token('--snow-on-light')) {
+      light = { flake: token('--snow-on-light'), cap: token('--cap-on-light'), line: token('--cap-line') };
+      measureZones();
+      // розкритий FAQ чи зміна вкладки змінюють висоту сторінки
+      if (window.ResizeObserver) new ResizeObserver(function () { measureZones(); repaint(); }).observe(document.body);
+    }
 
     if (mode === 'interactive' && 'IntersectionObserver' in window) {
+      var targets = Array.prototype.slice.call(document.querySelectorAll('[data-snow]'));
+      caps = targets.map(function (el, i) { return { el: el, light: !!el.closest('[data-tone="light"]'), next: profile(i), max: [], kept: [], visible: false }; });
       var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { capFor(entry.target).visible = entry.isIntersecting; });
+        entries.forEach(function (entry) { caps[targets.indexOf(entry.target)].visible = entry.isIntersecting; });
+        repaint();
       });
-      document.querySelectorAll('[data-snow]').forEach(function (el) { observer.observe(el); });
+      targets.forEach(function (el) { observer.observe(el); });
+      window.addEventListener('scroll', repaint, { passive: true });
+      document.addEventListener('toggle', repaint, true);
       window.addEventListener('pointermove', function (e) {
         if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; }
       }, { passive: true });
       document.documentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
     }
 
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', function () { resize(); if (light) measureZones(); repaint(); }, { passive: true });
     document.addEventListener('visibilitychange', update);
     still.addEventListener('change', update);
     button.addEventListener('click', function () {

@@ -1,7 +1,7 @@
 // Збірка лендингу без залежностей (Node 18+): src/ + site.config.json -> site/
-//   node scripts/build.mjs [--theme=graphite|emerald]   -> site/
+//   node scripts/build.mjs [--theme=graphite|emerald|navy]   -> site/
 //   node scripts/build.mjs --all                        -> previews/<тема>/ (noindex, відкривається з диска)
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,7 +9,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const write = (path, text) => writeFileSync(join(ROOT, path), text);
 const copy = (from, to) => copyFileSync(join(ROOT, from), join(ROOT, to));
-const THEMES = ['graphite', 'emerald'];
+const THEMES = ['graphite', 'emerald', 'navy'];
 const SNOW_MODES = ['interactive', 'fall', 'off'];
 
 function fail(message) {
@@ -39,6 +39,8 @@ function loadConfig() {
   }
   if (!THEMES.includes(config.theme)) fail(`поле "theme" має бути одним із: ${THEMES.join(', ')}`);
   if (!SNOW_MODES.includes(config.snow)) fail(`поле "snow" має бути одним із: ${SNOW_MODES.join(', ')}`);
+  const isTones = Array.isArray(config.tones) && config.tones.length === 11 && config.tones.every((tone) => tone === 'dark' || tone === 'light');
+  if (!isTones) fail('поле "tones" має бути списком з 11 значень "dark" або "light" (по одному на блок сторінки)');
   const cents = (value) => Math.round(value * 100);
   const sum = Object.values(config.prices.products).reduce((total, value) => total + cents(value), 0);
   if (sum !== cents(config.prices.old)) {
@@ -83,7 +85,7 @@ const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 // Токени {{NAME}}; значення вже екрановані. Невідомий токен зупиняє збірку.
 function render(template, tokens) {
-  return template.replace(/\{\{([A-Z_]+)\}\}/g, (match, name) => {
+  return template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, name) => {
     if (!(name in tokens)) fail(`невідомий токен ${match}`);
     return tokens[name];
   });
@@ -159,9 +161,12 @@ function pageTokens(theme, { isPreview }) {
   const background = themeCss.match(/--bg:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? fail(`у темі ${theme} немає --bg`);
   const styles = read('src/styles.css').replaceAll('url(/assets/', `url(${base}assets/`);
   const sizes = {};
+  // Тема може мати власне декоративне тло hero: <тема>-hero-bg-d/m.webp
+  const heroFile = existsSync(join(ROOT, `site/assets/img/${theme}-hero-bg-d.webp`)) ? 'hero-bg' : 'hero';
+  const heroColor = themeCss.match(/--hero-bg:\s*(#[0-9a-fA-F]{6})/)?.[1];
   for (const part of ['hero', 'final']) {
     for (const device of ['d', 'm']) {
-      const [width, height] = webpSize(`site/assets/img/${theme}-${part}-${device}.webp`);
+      const [width, height] = webpSize(`site/assets/img/${theme}-${part === 'hero' ? heroFile : part}-${device}.webp`);
       const name = `${part.toUpperCase()}_${device.toUpperCase()}`;
       sizes[`${name}W`] = String(width);
       sizes[`${name}H`] = String(height);
@@ -172,10 +177,18 @@ function pageTokens(theme, { isPreview }) {
     `  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/${font}-cyrillic.woff2">\n`
   )).join('');
 
+  // Тони блоків діють лише в темі, що має світлі токени; світлий фінальний блок обходиться без фото-тла
+  const isFinalLight = themeCss.includes('[data-tone="light"]') && config.tones[9] === 'light';
+  const tones = Object.fromEntries(config.tones.map((tone, i) => [`TONE_${i + 1}`, tone]));
+
   return {
+    ...tones,
+    FINAL_CLASS: isFinalLight ? '' : ' has-bg',
+    FINAL_BG: isFinalLight ? '' : render(read('src/final-bg.html'), { ...sizes, BASE: base, THEME: theme }),
     ...sizes,
     THEME: theme,
-    THEME_COLOR: background,
+    THEME_COLOR: heroColor ?? background,
+    HERO_FILE: heroFile,
     BASE: base,
     HOME: isPreview ? './index.html' : '/',
     ROBOTS: isPreview ? 'noindex, nofollow' : 'index, follow',

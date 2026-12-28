@@ -7,7 +7,7 @@
 ```sh
 node scripts/build.mjs                  # нужен Node 18+, зависимостей нет
 node scripts/build.mjs --theme=emerald  # собрать site/ в другой теме
-node scripts/build.mjs --all            # обе темы в previews/ (noindex, открываются двойным кликом)
+node scripts/build.mjs --all            # все три темы в previews/ (noindex, открываются двойным кликом)
 python3 -m http.server -d site 8080     # http://localhost:8080
 ```
 
@@ -15,7 +15,8 @@ python3 -m http.server -d site 8080     # http://localhost:8080
 
 | Что | Где |
 |---|---|
-| Тема: `graphite` или `emerald` | `theme` в `site.config.json` |
+| Тема: `graphite`, `emerald` или `navy` | `theme` в `site.config.json` |
+| Тона 11 блоков (`dark`/`light`), видны в теме navy | `tones` в `site.config.json` |
 | Снег: `interactive`, `fall` или `off` | `snow` в `site.config.json` |
 | Цвета темы, фавикон, og-image | `src/themes/<тема>/` |
 | Эффект снега | `src/snow.js` |
@@ -50,3 +51,5 @@ python3 -m http.server -d site 8080     # http://localhost:8080
 ## Отступление от стайлгайда
 
 Тёмная тема, светлый текст и золотой акцент на тёмном фоне вместо светлой палитры стайлгайда — сознательное решение для новогодней версии; источники фото в `landing-src/CREDITS.md`.
+
+В теме navy фон hero — фото `navy-hero-bg-*.webp` справа (на телефоне снизу) на плоском цвете `--hero-bg` (средний цвет левых 5% оригинала); край фото смягчён `mask-image` 80px, чтобы не было шва.
