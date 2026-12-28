@@ -1,11 +1,16 @@
 // Збірка лендингу без залежностей (Node 18+): src/ + site.config.json -> site/
-import { readFileSync, writeFileSync } from 'node:fs';
+//   node scripts/build.mjs [--theme=graphite|emerald]   -> site/
+//   node scripts/build.mjs --all                        -> previews/<тема>/ (noindex, відкривається з диска)
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const write = (path, text) => writeFileSync(join(ROOT, path), text);
+const copy = (from, to) => copyFileSync(join(ROOT, from), join(ROOT, to));
+const THEMES = ['graphite', 'emerald'];
+const SNOW_MODES = ['interactive', 'fall', 'off'];
 
 function fail(message) {
   console.error(`Помилка збірки: ${message}`);
@@ -32,6 +37,8 @@ function loadConfig() {
   for (const url of [config.FALLBACK_URL, config.PAY_URL].filter(Boolean)) {
     if (!url.startsWith('https://')) fail(`посилання має починатися з https://: ${url}`);
   }
+  if (!THEMES.includes(config.theme)) fail(`поле "theme" має бути одним із: ${THEMES.join(', ')}`);
+  if (!SNOW_MODES.includes(config.snow)) fail(`поле "snow" має бути одним із: ${SNOW_MODES.join(', ')}`);
   const cents = (value) => Math.round(value * 100);
   const sum = Object.values(config.prices.products).reduce((total, value) => total + cents(value), 0);
   if (sum !== cents(config.prices.old)) {
@@ -112,7 +119,7 @@ if (description.length > 155) console.warn(`Увага: description довший
 
 const home = `${url}/`;
 const authorId = `${home}#author`;
-const jsonLd = {
+const buildJsonLd = (theme) => ({
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'Person', '@id': authorId, name: author, url: home, sameAs: [config.FALLBACK_URL] },
@@ -122,7 +129,7 @@ const jsonLd = {
       '@id': `${home}#product`,
       name,
       description: 'Марафон «4 кроки до своєї мети», практикум «Зціли свою родову енергію», PDF-практикум «Сила присвяти» та медитація «Зустріч із душею» в подарунок.',
-      image: `${url}/assets/img/og-image.jpg`,
+      image: `${url}/assets/img/og-image-${theme}.jpg`,
       brand: { '@type': 'Brand', name: author },
       offers: {
         '@type': 'Offer',
@@ -135,39 +142,112 @@ const jsonLd = {
       },
     },
   ],
-};
+});
 
-const tokens = {
-  SITE_URL: escapeHtml(url),
-  HTML_CLASS: isExpired ? ' class="is-expired"' : '',
-  TITLE: escapeHtml(name),
-  DESCRIPTION: escapeHtml(description),
-  AUTHOR: escapeHtml(author),
-  YEAR: String(new Date().getFullYear()),
-  PRICE_OLD: escapeHtml(money(prices.old)),
-  PRICE_NEW: escapeHtml(money(prices.new)),
-  PRICE_MARATHON: escapeHtml(money(marathon)),
-  PRICE_PRACTICUM: escapeHtml(money(practicum)),
-  PRICE_PDF: escapeHtml(money(pdf)),
-  SUM_LINE: escapeHtml(`${[marathon, practicum, pdf].map(amount).join(' + ')} = ${money(prices.old)}`),
-  DISCOUNT: String(Math.round((1 - prices.new / prices.old) * 100)),
-  DEADLINE_DATE: escapeHtml(deadlineDate),
-  PAY_HREF: escapeHtml(config.PAY_URL || config.FALLBACK_URL),
-  FALLBACK_URL: escapeHtml(config.FALLBACK_URL),
-  CONFIG_JSON: safeJson({ payUrl: config.PAY_URL || config.FALLBACK_URL, fallbackUrl: config.FALLBACK_URL, deadline }),
-  UMAMI: umamiTag(),
-  JSON_LD: safeJson(jsonLd),
-  STYLES: read('src/styles.css'),
-  SCRIPT: read('src/main.js'),
-};
+// Розміри фонових фото читаються з самих файлів webp
+function webpSize(path) {
+  const b = readFileSync(join(ROOT, path));
+  const kind = b.toString('ascii', 12, 16);
+  if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (kind === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  fail(`не вдалося визначити розмір: ${path}`);
+}
+
+function pageTokens(theme, { isPreview }) {
+  const base = isPreview ? './' : '/';
+  const themeCss = read(`src/themes/${theme}/theme.css`);
+  const background = themeCss.match(/--bg:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? fail(`у темі ${theme} немає --bg`);
+  const styles = read('src/styles.css').replaceAll('url(/assets/', `url(${base}assets/`);
+  const sizes = {};
+  for (const part of ['hero', 'final']) {
+    for (const device of ['d', 'm']) {
+      const [width, height] = webpSize(`site/assets/img/${theme}-${part}-${device}.webp`);
+      const name = `${part.toUpperCase()}_${device.toUpperCase()}`;
+      sizes[`${name}W`] = String(width);
+      sizes[`${name}H`] = String(height);
+    }
+  }
+  // Попереднє завантаження шрифтів з crossorigin не працює для file://
+  const fontPreload = isPreview ? '' : ['inter-normal-300', 'cormorant-normal-400'].map((font) => (
+    `  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/${font}-cyrillic.woff2">\n`
+  )).join('');
+
+  return {
+    ...sizes,
+    THEME: theme,
+    THEME_COLOR: background,
+    BASE: base,
+    HOME: isPreview ? './index.html' : '/',
+    ROBOTS: isPreview ? 'noindex, nofollow' : 'index, follow',
+    ROBOTS_404: isPreview ? 'noindex, nofollow' : 'noindex',
+    CANONICAL: isPreview ? '' : `  <link rel="canonical" href="${escapeHtml(url)}/">\n`,
+    FONT_PRELOAD: fontPreload,
+    SITE_URL: escapeHtml(url),
+    HTML_CLASS: isExpired ? ' class="is-expired"' : '',
+    TITLE: escapeHtml(name),
+    DESCRIPTION: escapeHtml(description),
+    AUTHOR: escapeHtml(author),
+    YEAR: String(new Date().getFullYear()),
+    PRICE_OLD: escapeHtml(money(prices.old)),
+    PRICE_NEW: escapeHtml(money(prices.new)),
+    PRICE_MARATHON: escapeHtml(money(marathon)),
+    PRICE_PRACTICUM: escapeHtml(money(practicum)),
+    PRICE_PDF: escapeHtml(money(pdf)),
+    SUM_LINE: escapeHtml(`${[marathon, practicum, pdf].map(amount).join(' + ')} = ${money(prices.old)}`),
+    DISCOUNT: String(Math.round((1 - prices.new / prices.old) * 100)),
+    DEADLINE_DATE: escapeHtml(deadlineDate),
+    PAY_HREF: escapeHtml(config.PAY_URL || config.FALLBACK_URL),
+    FALLBACK_URL: escapeHtml(config.FALLBACK_URL),
+    CONFIG_JSON: safeJson({ payUrl: config.PAY_URL || config.FALLBACK_URL, fallbackUrl: config.FALLBACK_URL, deadline, snow: config.snow }),
+    UMAMI: isPreview ? '' : umamiTag(),
+    JSON_LD: safeJson(buildJsonLd(theme)),
+    STYLES: themeCss + styles,
+    SCRIPT: read('src/main.js'),
+    SNOW: read('src/snow.js'),
+  };
+}
+
+function writePages(dir, theme, options) {
+  const tokens = pageTokens(theme, options);
+  mkdirSync(join(ROOT, dir, 'assets/img'), { recursive: true });
+  write(`${dir}/index.html`, render(read('src/index.html'), tokens));
+  write(`${dir}/404.html`, render(read('src/404.html'), tokens));
+  for (const file of ['favicon.ico', 'favicon.png', 'apple-touch-icon.png']) copy(`src/themes/${theme}/${file}`, `${dir}/${file}`);
+  copy(`src/themes/${theme}/og-image.jpg`, `${dir}/assets/img/og-image-${theme}.jpg`);
+}
+
+// Шрифти й картинки, потрібні саме цій темі
+function copyAssets(dir, theme) {
+  const others = THEMES.filter((other) => other !== theme);
+  for (const folder of ['fonts', 'img']) {
+    mkdirSync(join(ROOT, dir, 'assets', folder), { recursive: true });
+    for (const file of readdirSync(join(ROOT, 'site/assets', folder))) {
+      if (file.startsWith('.') || file.startsWith('og-image') || others.some((other) => file.startsWith(`${other}-`))) continue;
+      copy(`site/assets/${folder}/${file}`, `${dir}/assets/${folder}/${file}`);
+    }
+  }
+}
+
+const args = process.argv.slice(2);
+const unknown = args.find((arg) => arg !== '--all' && !arg.startsWith('--theme='));
+if (unknown) fail(`невідомий ключ ${unknown}`);
+if (args.includes('--all')) {
+  for (const theme of THEMES) {
+    copyAssets(`previews/${theme}`, theme);
+    writePages(`previews/${theme}`, theme, { isPreview: true });
+    console.log(`Готово: previews/${theme}/index.html`);
+  }
+  process.exit(0);
+}
+const theme = args.find((arg) => arg.startsWith('--theme='))?.slice('--theme='.length) ?? config.theme;
+if (!THEMES.includes(theme)) fail(`невідома тема: ${theme}`);
 
 const today = new Date().toISOString().slice(0, 10);
 const offerLine = isExpired
   ? `Пропозиція завершилась ${deadlineDate}.`
   : `Ціна набору: ${money(prices.new)} замість ${money(prices.old)}, до ${deadlineDate} включно (за Києвом).`;
 
-write('site/index.html', render(read('src/index.html'), tokens));
-write('site/404.html', render(read('src/404.html'), tokens));
+writePages('site', theme, { isPreview: false });
 write('site/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`);
 write('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -195,5 +275,5 @@ ${offerLine}
 - [Telegram авторки](${config.FALLBACK_URL})
 `);
 
-console.log(`Готово: ${url} · ${money(prices.new)} · до ${deadline}${isExpired ? ' · ЗАВЕРШЕНО' : ''}`);
+console.log(`Готово (${theme}): ${url} · ${money(prices.new)} · до ${deadline}${isExpired ? ' · ЗАВЕРШЕНО' : ''}`);
 if (!config.PAY_URL) console.warn('Увага: PAY_URL порожній, кнопки ведуть на FALLBACK_URL');

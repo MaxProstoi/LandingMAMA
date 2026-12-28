@@ -1,4 +1,6 @@
 {
+  "theme": "graphite",
+  "snow": "interactive",
   "author": "Наталія Вессьєр",
   "currency": { "code": "UAH", "label": "грн" },
   "prices": {

@@ -5,29 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESCRIPTION}}">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#E8D9C5">
-  <link rel="canonical" href="{{SITE_URL}}/">
-  <meta property="og:type" content="website">
+  <meta name="robots" content="{{ROBOTS}}">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+{{CANONICAL}}  <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="{{AUTHOR}}">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{DESCRIPTION}}">
   <meta property="og:url" content="{{SITE_URL}}/">
-  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image-{{THEME}}.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="{{AUTHOR}}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{TITLE}}">
   <meta name="twitter:description" content="{{DESCRIPTION}}">
-  <meta name="twitter:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter-normal-300-cyrillic.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/cormorant-normal-400-cyrillic.woff2">
-  <link rel="preload" as="image" fetchpriority="high" href="/assets/img/hero-959.webp" imagesrcset="/assets/img/hero-480.webp 480w, /assets/img/hero-959.webp 959w" imagesizes="(max-width: 900px) min(420px, 90vw), 520px">
+  <meta name="twitter:image" content="{{SITE_URL}}/assets/img/og-image-{{THEME}}.jpg">
+  <link rel="icon" href="{{BASE}}favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="{{BASE}}favicon.png">
+  <link rel="apple-touch-icon" href="{{BASE}}apple-touch-icon.png">
+{{FONT_PRELOAD}}  <link rel="preload" as="image" fetchpriority="high" href="{{BASE}}assets/img/{{THEME}}-hero-m.webp" media="(max-width: 768px)">
+  <link rel="preload" as="image" fetchpriority="high" href="{{BASE}}assets/img/{{THEME}}-hero-d.webp" media="(min-width: 769px)">
   <script>
     var CONFIG = {{CONFIG_JSON}};
     if (Date.now() > Date.parse(CONFIG.deadline)) document.documentElement.classList.add('is-expired');
@@ -40,23 +38,30 @@
 
 <header class="header">
   <div class="kml-container">
-    <a class="brand" href="/" data-umami-event="nabir-home-logo">
-      <img src="/assets/img/logo.webp" width="146" height="112" alt="Логотип">
+    <a class="brand" href="{{HOME}}" data-umami-event="nabir-home-logo">
+      <img src="{{BASE}}assets/img/logo.webp" width="146" height="112" alt="Логотип">
       <span><span class="brand-role">Кармолог · Регресолог</span><span class="brand-name">{{AUTHOR}}</span></span>
     </a>
-    <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-header" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+    <div class="header-actions">
+      <button type="button" class="snow-toggle" id="snowToggle" aria-pressed="true" aria-label="Сніг" title="Сніг" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.5 10.5l3.3-1L6 6M18 18l-.8-3.5 3.3-1M3.5 13.5l3.3 1L6 18M18 6l-.8 3.5 3.3 1"/></svg></button>
+      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-header" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+    </div>
   </div>
 </header>
 
 <main>
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero has-bg" aria-labelledby="hero-title">
+  <picture class="bg">
+    <source media="(max-width: 768px)" srcset="{{BASE}}assets/img/{{THEME}}-hero-m.webp" width="{{HERO_MW}}" height="{{HERO_MH}}">
+    <img src="{{BASE}}assets/img/{{THEME}}-hero-d.webp" width="{{HERO_DW}}" height="{{HERO_DH}}" fetchpriority="high" alt="">
+  </picture>
   <div class="kml-container hero-row">
     <div>
       <p class="kml-eyebrow">Новорічний набір</p>
       <h1 class="kml-h1" id="hero-title">Рік, який я створюю <em>сама</em></h1>
       <p class="hero-sub">Чотири продукти для ваших бажань, стосунків і внутрішньої опори. <span data-offer>За ціною, якої ще не було.</span></p>
-      <div data-offer>
+      <div class="price-box" data-offer data-snow>
         <p class="price"><s><span class="sr-only">Стара ціна: </span>{{PRICE_OLD}}</s> <strong>{{PRICE_NEW}} за все</strong></p>
         <p class="discount">Знижка {{DISCOUNT}}%. Лише до {{DEADLINE_DATE}}.</p>
       </div>
@@ -68,40 +73,40 @@
       <div class="timer" data-timer data-offer></div>
     </div>
     <div class="hero-photo">
-      <img src="/assets/img/hero-959.webp" srcset="/assets/img/hero-480.webp 480w, /assets/img/hero-959.webp 959w" sizes="(max-width: 900px) min(420px, 90vw), 520px" width="959" height="959" fetchpriority="high" alt="{{AUTHOR}} усміхається в осінньому парку">
+      <img data-snow src="{{BASE}}assets/img/hero-959.webp" srcset="{{BASE}}assets/img/hero-480.webp 480w, {{BASE}}assets/img/hero-959.webp 959w" sizes="(max-width: 900px) min(420px, 90vw), 520px" width="959" height="959" fetchpriority="high" alt="{{AUTHOR}} усміхається в осінньому парку">
     </div>
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
 
-<section class="sec bg-section" aria-labelledby="set-title">
-  <div class="kml-container center">
+<section class="sec" aria-labelledby="set-title">
+  <div class="kml-container">
     <div class="fade-in">
       <p class="kml-eyebrow">Чотири продукти</p>
-      <h2 class="kml-h2" id="set-title">Що в наборі</h2>
+      <h2 class="kml-h2" id="set-title">Що в <em>наборі</em></h2>
       <p class="narrow">Усе вже в записі, доступ назавжди. Не треба чекати старту чи підлаштовуватися під розклад: вмикайте, коли зручно вам.</p>
     </div>
     <ul class="cards">
-      <li class="card fade-in">
+      <li class="card fade-in" data-snow>
         <h3 class="kml-h3">Марафон «4 кроки до своєї мети»</h3>
         <p class="meta">14 уроків</p>
         <p>У ньому лише 4 кроки, і вони підходять для будь-якої мети.</p>
         <p class="card-price" data-offer>{{PRICE_MARATHON}}</p>
       </li>
-      <li class="card fade-in">
+      <li class="card fade-in" data-snow>
         <h3 class="kml-h3">Практикум «Зціли свою родову енергію»</h3>
         <p class="meta">У записі</p>
         <p>Є окремі практики й медитації.</p>
         <p class="card-price" data-offer>{{PRICE_PRACTICUM}}</p>
       </li>
-      <li class="card fade-in">
+      <li class="card fade-in" data-snow>
         <h3 class="kml-h3">PDF-практикум «Сила присвяти»</h3>
         <p class="meta">PDF</p>
         <p>Готові присвяти для понад 15 щоденних ситуацій.</p>
         <p class="card-price" data-offer>{{PRICE_PDF}}</p>
       </li>
-      <li class="card fade-in">
+      <li class="card fade-in" data-snow>
         <h3 class="kml-h3">Медитація «Зустріч із душею»</h3>
         <p class="meta">Медитація</p>
         <p>У цій медитації ви стишуєте чужі голоси й зустрічаєтеся зі своєю душею.</p>
@@ -118,13 +123,13 @@
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
 <section class="sec" aria-labelledby="marathon-title">
   <div class="kml-container narrow">
     <div class="fade-in">
       <p class="kml-eyebrow">Марафон</p>
-      <h2 class="kml-h2" id="marathon-title">Марафон «4 кроки до своєї мети»</h2>
+      <h2 class="kml-h2" id="marathon-title">Марафон «4 кроки до своєї <em>мети</em>»</h2>
       <p class="lead">Яке бажання ви знову переносите на наступний рік?</p>
       <p>Гроші, яких вистачає не лише на найнеобхідніше. Подорож, яку відкладаєте. Дім, у якому хочеться жити. Людина, поруч із якою тепло. Можливо, справа не у везінні й не в силі волі. Можливо, вам просто ніхто не показав, що саме робити.</p>
       <p>Є буддійський метод, якому 2500 років. Сьогодні його називають кармічним менеджментом. У ньому лише 4 кроки, і вони підходять для будь-якої мети.</p>
@@ -151,13 +156,13 @@
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section class="sec bg-section" aria-labelledby="story-title">
+<section class="sec" aria-labelledby="story-title">
   <div class="kml-container split story">
     <div class="fade-in">
       <p class="kml-eyebrow">Особиста історія</p>
-      <h2 class="kml-h2" id="story-title">Я сама живу за цим методом</h2>
+      <h2 class="kml-h2" id="story-title">Я сама живу за цим <em>методом</em></h2>
       <p class="lead">Франція, Україна, Польща, Молдова, Греція і двічі Австрія. Це лише один мій рік.</p>
       <p>Куди б я не поїхала, питання з житлом завжди вирішується. А вдома на мене чекає квартира, яку я орендую, саме така, як я хотіла.</p>
       <p>Ще набагато кращими стали мої стосунки з чоловіком. Я роблю ті самі дії, про які розповідаю в марафоні.</p>
@@ -165,15 +170,15 @@
       <p class="signature">{{AUTHOR}}</p>
     </div>
     <div class="mosaic fade-in">
-      <img src="/assets/img/more-640.webp" srcset="/assets/img/more-360.webp 360w, /assets/img/more-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Наталія в капелюсі над морем">
-      <img src="/assets/img/paryzh-640.webp" srcset="/assets/img/paryzh-360.webp 360w, /assets/img/paryzh-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Долоня на тлі Ейфелевої вежі">
-      <img src="/assets/img/litak-640.webp" srcset="/assets/img/litak-360.webp 360w, /assets/img/litak-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Крило літака над хмарами">
-      <img src="/assets/img/zakhid-640.webp" srcset="/assets/img/zakhid-360.webp 360w, /assets/img/zakhid-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Захід сонця над водою">
+      <img data-snow src="{{BASE}}assets/img/more-640.webp" srcset="{{BASE}}assets/img/more-360.webp 360w, {{BASE}}assets/img/more-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Наталія в капелюсі над морем">
+      <img data-snow src="{{BASE}}assets/img/paryzh-640.webp" srcset="{{BASE}}assets/img/paryzh-360.webp 360w, {{BASE}}assets/img/paryzh-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Долоня на тлі Ейфелевої вежі">
+      <img data-snow src="{{BASE}}assets/img/litak-640.webp" srcset="{{BASE}}assets/img/litak-360.webp 360w, {{BASE}}assets/img/litak-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Крило літака над хмарами">
+      <img data-snow src="{{BASE}}assets/img/zakhid-640.webp" srcset="{{BASE}}assets/img/zakhid-360.webp 360w, {{BASE}}assets/img/zakhid-640.webp 640w" sizes="(max-width: 560px) 45vw, 252px" width="640" height="800" loading="lazy" decoding="async" alt="Захід сонця над водою">
     </div>
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
 <section class="sec" aria-labelledby="rid-title">
   <div class="kml-container split">
@@ -202,17 +207,17 @@
       </div>
     </div>
     <figure class="sticky-photo fade-in">
-      <img src="/assets/img/derevo-840.webp" srcset="/assets/img/derevo-420.webp 420w, /assets/img/derevo-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1284" loading="lazy" decoding="async" alt="Наталія у вишитій сукні під деревом">
+      <img data-snow src="{{BASE}}assets/img/derevo-840.webp" srcset="{{BASE}}assets/img/derevo-420.webp 420w, {{BASE}}assets/img/derevo-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1284" loading="lazy" decoding="async" alt="Наталія у вишитій сукні під деревом">
     </figure>
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
 
-<section class="sec bg-section" aria-labelledby="sep-title">
+<section class="sec" aria-labelledby="sep-title">
   <div class="kml-container split photo-left">
     <figure class="fade-in">
-      <img src="/assets/img/ruky-840.webp" srcset="/assets/img/ruky-420.webp 420w, /assets/img/ruky-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1050" loading="lazy" decoding="async" alt="Руки двох людей біля запаленої свічки">
+      <img data-snow src="{{BASE}}assets/img/ruky-840.webp" srcset="{{BASE}}assets/img/ruky-420.webp 420w, {{BASE}}assets/img/ruky-840.webp 840w" sizes="(max-width: 560px) 90vw, 420px" width="840" height="1050" loading="lazy" decoding="async" alt="Руки двох людей біля запаленої свічки">
     </figure>
     <div class="fade-in">
       <p class="kml-eyebrow">У практикумі</p>
@@ -230,12 +235,12 @@
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section class="sec bg-card" aria-labelledby="live-title">
-  <div class="kml-container narrow center fade-in">
-    <p class="kml-eyebrow" style="color:var(--accent-dark)">Практики й медитації</p>
-    <h2 class="kml-h2" id="live-title" style="color:var(--accent-dark)">Не лише зрозуміти, а й прожити</h2>
+<section class="sec" aria-labelledby="live-title">
+  <div class="kml-container narrow fade-in">
+    <p class="kml-eyebrow">Практики й медитації</p>
+    <h2 class="kml-h2" id="live-title">Не лише зрозуміти, а й <em>прожити</em></h2>
     <p>Знати, звідки взявся блок, замало. Тому в практикумі є окремі практики й медитації. Вони допоможуть вам опрацювати саме ці питання: стосунки з батьками, сепарацію, своє місце в роду.</p>
     <p>Кожна людина проживає їх по-своєму. Дозвольте собі побачити, що відкриється вам.</p>
     <p>А ще всередині: знання від багатьох учителів і приклади з мого життя. Практикум у записі, тож можна зупинитися, подумати й повернутися до важливого ще раз.</p>
@@ -247,13 +252,13 @@
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
 <section class="sec" aria-labelledby="pdf-title">
   <div class="kml-container narrow">
     <div class="fade-in">
       <p class="kml-eyebrow">PDF-практикум</p>
-      <h2 class="kml-h2" id="pdf-title">PDF-практикум «Сила присвяти»</h2>
+      <h2 class="kml-h2" id="pdf-title">PDF-практикум «Сила <em>присвяти</em>»</h2>
       <p class="lead">Ви робите багато доброго. А чи знаєте, куди йде ця енергія?</p>
       <p>Подарунок подрузі. Смачний обід. Навіть вимитий посуд. Кожну таку дію можна спрямувати на те, чого ви хочете: достаток, стосунки, здоров'я чи подорожі.</p>
       <p>Для цього є присвята, давня практика з тибетської мудрості. Кілька речень, які не потребують окремого часу у вашому дні.</p>
@@ -275,9 +280,9 @@
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/></svg></span></div>
 
-<section class="sec bg-section" aria-labelledby="med-title">
+<section class="sec" aria-labelledby="med-title">
   <div class="kml-container split">
     <div class="fade-in">
       <p class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9h16v-9M3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.500 12 7c1.500-4.500 5-4 5-2.500S15 7 12 7z"/></svg>У наборі: подарунок</p>
@@ -295,25 +300,31 @@
       <p>У наборі ця медитація йде подарунком.</p>
     </div>
     <figure class="fade-in">
-      <img src="/assets/img/dusha-720.webp" srcset="/assets/img/dusha-420.webp 420w, /assets/img/dusha-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Чорно-білий портрет Наталії із заплющеними очима">
+      <img data-snow src="{{BASE}}assets/img/dusha-720.webp" srcset="{{BASE}}assets/img/dusha-420.webp 420w, {{BASE}}assets/img/dusha-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Чорно-білий портрет Наталії із заплющеними очима">
     </figure>
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section class="sec" id="final" aria-labelledby="final-title">
+<section class="sec has-bg" id="final" aria-labelledby="final-title">
+  <picture class="bg">
+    <source media="(max-width: 768px)" srcset="{{BASE}}assets/img/{{THEME}}-final-m.webp" width="{{FINAL_MW}}" height="{{FINAL_MH}}">
+    <img src="{{BASE}}assets/img/{{THEME}}-final-d.webp" width="{{FINAL_DW}}" height="{{FINAL_DH}}" loading="lazy" decoding="async" alt="">
+  </picture>
   <div class="kml-container split photo-left">
     <figure class="fade-in">
-      <img src="/assets/img/vinok-720.webp" srcset="/assets/img/vinok-420.webp 420w, /assets/img/vinok-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Новорічний вінок зі свічкою">
+      <img data-snow src="{{BASE}}assets/img/vinok-720.webp" srcset="{{BASE}}assets/img/vinok-420.webp 420w, {{BASE}}assets/img/vinok-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Новорічний вінок зі свічкою">
     </figure>
     <div class="fade-in">
       <p class="kml-eyebrow">Новорічний набір</p>
-      <h2 class="kml-h2" id="final-title">Нехай цей рік буде вашим</h2>
+      <h2 class="kml-h2" id="final-title">Нехай цей рік буде <em>вашим</em></h2>
       <p>Марафон, два практикуми й медитація в подарунок. Доступ назавжди, тож почати можна з того, що зараз болить або кличе найбільше, а до решти повернутися згодом.</p>
       <div data-offer>
-        <p class="price"><s><span class="sr-only">Стара ціна: </span>{{PRICE_OLD}}</s> <strong>{{PRICE_NEW}} за все.</strong></p>
-        <p class="discount">Лише до {{DEADLINE_DATE}}.</p>
+        <div class="price-box" data-snow>
+          <p class="price"><s><span class="sr-only">Стара ціна: </span>{{PRICE_OLD}}</s> <strong>{{PRICE_NEW}} за все.</strong></p>
+          <p class="discount">Лише до {{DEADLINE_DATE}}.</p>
+        </div>
         <div class="timer" data-timer></div>
       </div>
       <p class="discount" data-expired>Пропозиція завершилась</p>
@@ -325,29 +336,29 @@
   </div>
 </section>
 
-<div class="kml-divider"></div>
+<div class="kml-divider" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9h2.7L6 15h4.5L6 19h12l-4.5-4H18l-4.2-6h2.7zM12 19v3"/></svg></span></div>
 
-<section class="sec bg-section" aria-labelledby="faq-title">
+<section class="sec" aria-labelledby="faq-title">
   <div class="kml-container narrow fade-in">
     <p class="kml-eyebrow">Перед покупкою</p>
     <h2 class="kml-h2" id="faq-title">Питання й відповіді</h2>
-    <details>
+    <details data-snow>
       <summary data-umami-event="nabir-faq-separately">Чи можна купити продукти окремо?</summary>
       <p>Ні, лише набором.</p>
     </details>
-    <details>
+    <details data-snow>
       <summary data-umami-event="nabir-faq-recorded">Це в записі чи треба чекати старту?</summary>
       <p>Усе вже в записі, доступ назавжди. Не треба чекати старту чи підлаштовуватися під розклад.</p>
     </details>
-    <details>
+    <details data-snow>
       <summary data-umami-event="nabir-faq-time">У мене мало часу.</summary>
       <p>Вмикайте, коли зручно вам. Практикум можна зупинити й повернутися до важливого ще раз. Присвяти не потребують окремого часу у вашому дні.</p>
     </details>
-    <details>
+    <details data-snow>
       <summary data-umami-event="nabir-faq-start">З чого почати?</summary>
       <p>З того, що зараз болить або кличе найбільше, а до решти повернутися згодом.</p>
     </details>
-    <details>
+    <details data-snow>
       <summary data-umami-event="nabir-faq-treatment">Це замінює лікування?</summary>
       <p>Ні, не замінює лікування та допомогу фахівця.</p>
     </details>
@@ -373,5 +384,7 @@
 
 <script>
 {{SCRIPT}}</script>
+<script>
+{{SNOW}}</script>
 </body>
 </html>

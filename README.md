@@ -6,6 +6,8 @@
 
 ```sh
 node scripts/build.mjs                  # нужен Node 18+, зависимостей нет
+node scripts/build.mjs --theme=emerald  # собрать site/ в другой теме
+node scripts/build.mjs --all            # обе темы в previews/ (noindex, открываются двойным кликом)
 python3 -m http.server -d site 8080     # http://localhost:8080
 ```
 
@@ -13,6 +15,10 @@ python3 -m http.server -d site 8080     # http://localhost:8080
 
 | Что | Где |
 |---|---|
+| Тема: `graphite` или `emerald` | `theme` в `site.config.json` |
+| Снег: `interactive`, `fall` или `off` | `snow` в `site.config.json` |
+| Цвета темы, фавикон, og-image | `src/themes/<тема>/` |
+| Эффект снега | `src/snow.js` |
 | Цены, валюта, дедлайн, ссылка на оплату, контакт, имя | `site.config.json` |
 | Тексты и разметка | `src/index.html`, `src/404.html` |
 | Стили и скрипт | `src/styles.css`, `src/main.js` |
@@ -43,4 +49,4 @@ python3 -m http.server -d site 8080     # http://localhost:8080
 
 ## Отступление от стайлгайда
 
-Ради контраста WCAG AA кнопки используют `--accent-button: #9E6B49`, а карамельный текст `--accent-text: #81573B`; чтобы вернуть цвета стайлгайда, задайте обоим значение `#C4845A` в `src/styles.css`.
+Тёмная тема, светлый текст и золотой акцент на тёмном фоне вместо светлой палитры стайлгайда — сознательное решение для новогодней версии; источники фото в `landing-src/CREDITS.md`.
